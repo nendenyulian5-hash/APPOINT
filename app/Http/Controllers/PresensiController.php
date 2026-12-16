@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PengaturanLokasi;
 use App\Models\Presensi;
-use Illuminate\Request;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PresensiController extends Controller
@@ -71,7 +71,7 @@ public function simpanKonfirmasi(Request $request)
 {
     $data = $request->validate([
         'jadwal_apel_id' => ['required', 'exists:jadwal_apels,id'],
-        'status' => ['required', 'in:sakit,izin'],
+        'status' => ['required', 'in:sakit,izin,dinas_luar'],
         'keterangan' => ['required', 'string', 'min:3', 'max:1000'],
         'bukti_foto' => [
             'required',
@@ -79,6 +79,7 @@ public function simpanKonfirmasi(Request $request)
             'mimes:jpg,jpeg,png,webp',
             'max:2048',
         ],
+        'lampiran' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
     ], [
         'status.in' => 'Pilih status Sakit atau Izin.',
         'keterangan.required' => 'Keterangan wajib diisi.',
@@ -127,6 +128,10 @@ public function simpanKonfirmasi(Request $request)
     $buktiFoto = $request->file('bukti_foto')
         ->store('bukti-presensi', 'public');
 
+    $lampiran = $request->hasFile('lampiran')
+    ? $request->file('lampiran')->store('lampiran-presensi', 'public')
+    : null;
+
     Presensi::create([
         'user_id' => auth()->id(),
         'jadwal_apel_id' => $jadwal->id,
@@ -136,6 +141,7 @@ public function simpanKonfirmasi(Request $request)
         'status' => $data['status'],
         'keterangan' => $data['keterangan'],
         'bukti_foto' => $buktiFoto,
+        'lampiran' => $lampiran,
     ]);
 
     return redirect()

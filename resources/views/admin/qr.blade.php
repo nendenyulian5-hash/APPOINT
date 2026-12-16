@@ -133,35 +133,55 @@
     </div>
 
 </div>
+
 <script>
-    let qrId = {{ $qr->id }};
+    let qrId = Number(@json($qr->id));
     let checking = false;
 
-    setInterval(async () => {
+    async function checkQrStatus() {
         if (checking) return;
 
         checking = true;
 
         try {
-            const response = await fetch(
-                "{{ route('admin.qr.status', $jadwal->id) }}"
-            );
+            const url = @json(
+                parse_url(route('admin.qr.status', $jadwal->id), PHP_URL_PATH)
+            ) + '?t=' + Date.now();
+
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'Cache-Control': 'no-cache'
+                },
+                cache: 'no-store',
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
 
             const data = await response.json();
 
-            if (data.success && data.qr_id !== qrId) {
-                const qrImage = document.getElementById('qr-image');
+            if (data.success && data.qr_id && data.qr_image) {
+                if (Number(data.qr_id) !== qrId) {
+                    document.getElementById('qr-image').src =
+                        'data:image/png;base64,' + data.qr_image;
 
-                qrImage.src = 'data:image/png;base64,' + data.qr_image;
-
-                qrId = data.qr_id;
+                    qrId = Number(data.qr_id);
+                    console.log('QR berhasil diperbarui:', qrId);
+                }
             }
         } catch (error) {
             console.error('Gagal mengecek QR:', error);
         } finally {
             checking = false;
         }
-    }, 1000);
+    }
+
+    checkQrStatus();
+    setInterval(checkQrStatus, 1000);
 </script>
 </body>
 </html>

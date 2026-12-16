@@ -193,29 +193,100 @@
         color: white;
     }
 
-    .modal-overlay {
-        display: none;
-        position: fixed;
-        inset: 0;
-        z-index: 2000;
-        background: rgba(20, 30, 22, .5);
-        align-items: center;
-        justify-content: center;
-        padding: 18px;
-    }
+/* MODAL KONFIRMASI KEHADIRAN */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.55);
+    overflow-y: auto;
+}
 
-    .modal-overlay.show {
-        display: flex;
-    }
+.modal-overlay.show {
+    display: flex;
+}
 
-    .confirmation-modal {
-        width: 100%;
-        max-width: 430px;
-        background: white;
-        border-radius: 18px;
-        padding: 24px;
-        box-shadow: 0 15px 45px rgba(0,0,0,.16);
-    }
+.confirmation-modal {
+    background: #fff;
+    width: 100%;
+    max-width: 500px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 24px;
+    margin: auto;
+    box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* HEADER MODAL */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: -24px;
+    z-index: 10;
+    background: white;
+    padding: 10px 0;
+}
+
+.modal-header h2 {
+    font-size: 20px;
+    margin: 0;
+}
+
+.modal-close {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+/* INFORMASI JADWAL */
+.modal-info {
+    background: #f5f7f5;
+    padding: 14px;
+    border-radius: 10px;
+    margin: 15px 0;
+    line-height: 1.8;
+}
+
+/* FORM */
+.confirmation-modal .form-group {
+    margin-bottom: 18px;
+}
+
+.confirmation-modal .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.confirmation-modal select,
+.confirmation-modal textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.modal-confirm {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background: #198754;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
 
     .form-group {
     margin-top: 18px;
@@ -264,6 +335,10 @@
 
 .form-error p + p {
     margin-top: 5px;
+}
+.status.dinas-luar {
+    background: #f3e8ff;
+    color: #7e22ce;
 }
 
     .modal-header {
@@ -418,7 +493,7 @@
         @if ($jadwalHariIni->isEmpty())
             Tidak Ada Jadwal
         @elseif ($presensiHariIni)
-            {{ ucfirst($presensiHariIni->status) }}
+            {{ ucwords(str_replace('_', ' ', $presensiHariIni->status)) }}
         @else
             Belum Presensi
         @endif
@@ -511,6 +586,9 @@
                     <option value="izin" {{ old('status') === 'izin' ? 'selected' : '' }}>
                         Izin
                     </option>
+                    <option value="dinas_luar" {{ old('status') === 'dinas_luar' ? 'selected' : '' }}>
+                        Dinas Luar
+                    </option>
                 </select>
             </div>
 
@@ -553,6 +631,37 @@
         <img id="preview-img-{{ $jadwal->id }}" src="" alt="Preview bukti foto">
         <span id="preview-name-{{ $jadwal->id }}"></span>
     </div>
+
+    
+<div class="form-group">
+    <label for="lampiran-{{ $jadwal->id }}">Lampiran Dokumen (PDF)</label>
+
+    <label class="photo-upload" for="lampiran-{{ $jadwal->id }}">
+        <div class="photo-upload-icon">
+            <i class="fa-solid fa-file-pdf"></i>
+        </div>
+
+        <div class="photo-upload-text">
+            <strong>Unggah Lampiran PDF</strong>
+            <span>PDF • Maks. 2 MB • Opsional</span>
+        </div>
+    </label>
+
+    <input
+        type="file"
+        name="lampiran"
+        id="lampiran-{{ $jadwal->id }}"
+        accept=".pdf,application/pdf"
+        hidden
+        onchange="previewLampiran(this, {{ $jadwal->id }})"
+    >
+
+    <div class="photo-preview" id="lampiran-preview-{{ $jadwal->id }}">
+        <i class="fa-solid fa-file-pdf"></i>
+        <span id="lampiran-name-{{ $jadwal->id }}"></span>
+    </div>
+</div>
+
 </div>
 
             @if ($errors->any() && old('jadwal_apel_id') == $jadwal->id)
@@ -615,6 +724,17 @@ function previewFoto(input, id) {
         image.src = URL.createObjectURL(file);
         name.textContent = file.name;
         preview.style.display = 'flex';
+    }
+}
+function previewLampiran(input, id) {
+    const preview = document.getElementById('lampiran-preview-' + id);
+    const name = document.getElementById('lampiran-name-' + id);
+
+    if (input.files && input.files[0]) {
+        name.textContent = input.files[0].name;
+        preview.style.display = 'flex';
+    } else {
+        preview.style.display = 'none';
     }
 }
 </script>

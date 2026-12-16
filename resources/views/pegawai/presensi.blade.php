@@ -191,6 +191,20 @@
 
     <div class="attendance-card">
 
+    <div id="loading-box" style="text-align: center; padding: 20px 0;">
+            <div id="status-scan" style="margin-top: 12px; font-size: 14px; font-weight: 600; color: #15803d;">
+                Arahkan kamera ke QR Code presensi.
+            </div>
+        </div>
+
+        <div id="result-box" style="display: none; text-align: center; padding: 20px 0;">
+            <div style="width: 76px; height: 76px; margin: 0 auto 16px; border-radius: 50%; background: #dcfce7; color: #15803d; display: flex; align-items: center; justify-content: center; font-size: 38px;">
+                ✓
+            </div>
+            <h2 style="font-size: 22px; color: #111827; margin-bottom: 8px;" id="result-title">Presensi Berhasil</h2>
+            <p style="font-size: 13px; color: #6b7280;" id="result-message">Data presensi Anda berhasil disimpan.</p>
+        </div>
+
         @if ($jadwalAktif)
 
             <div class="status-box">
@@ -409,7 +423,7 @@ cekLokasi();
                     const url = new URL(decodedText);
                     const token = url.pathname.split('/').pop();
 
-const processUrl = `{{ url('/scan') }}/${token}/process`;
+const processUrl = `/scan/${token}/process`;
 
 fetch(processUrl, {
     method: 'POST',
@@ -445,21 +459,21 @@ fetch(processUrl, {
     return data;
 })
 .then(data => {
-
     if (data.success) {
+        // 1. Ubah teks status menjadi sukses
+        document.getElementById('status-scan').innerText = 'Presensi berhasil disimpan! Mengalihkan...';
+        document.getElementById('status-scan').style.color = '#15803d';
 
-        document.getElementById('status-scan').innerText =
-            'Presensi berhasil.';
-
-        window.location.href = data.redirect;
+        // 2. Berikan jeda 2 detik (2000ms) agar pesan terbaca, 
+        // lalu arahkan secara aman ke rute presensi berhasil yang dijamin tidak 404
+        setTimeout(() => {
+            window.location.href = "{{ route('pegawai.presensi.berhasil') }}";
+        }, 2000);
 
     } else {
-
-        document.getElementById('status-scan').innerText =
-            data.message || 'Presensi gagal.';
-
+        document.getElementById('status-scan').innerText = data.message || 'Presensi gagal.';
+        document.getElementById('status-scan').style.color = '#b91c1c';
     }
-
 })
 .catch(error => {
 

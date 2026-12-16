@@ -304,6 +304,71 @@ th:nth-child(5), td:nth-child(5) {
                 min-width: 700px;
             }
         }
+
+        .pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    border-top: 1px solid #e5e7eb;
+    flex-wrap: wrap;
+}
+
+.pagination-info {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.pagination-links nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.pagination-links nav div:first-child {
+    display: none;
+}
+
+.pagination-links nav div:last-child {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.pagination-links a,
+.pagination-links span[aria-current="page"] span,
+.pagination-links span[aria-disabled="true"] span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid #e5e7eb;
+    font-size: 12px;
+    text-decoration: none;
+    color: #374151;
+}
+
+.pagination-links span[aria-current="page"] span {
+    background: #15803d;
+    color: white;
+    border-color: #15803d;
+}
+
+.pagination-links a:hover {
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+@media (max-width: 700px) {
+    .pagination-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
     </style>
 </head>
 
@@ -360,6 +425,17 @@ th:nth-child(5), td:nth-child(5) {
             @endforeach
         </select>
 
+        
+<select name="per_page" class="filter-select">
+    <option value="5" {{ $perPage == 5 ? 'selected' : '' }}>
+        5 Data
+    </option>
+    <option value="10" {{ $perPage == 10 ? 'selected' : '' }}>
+        10 Data
+    </option>
+</select>
+
+
         <button type="submit" class="filter-button">
             <i class="fa-solid fa-filter"></i> Terapkan
         </button>
@@ -372,6 +448,7 @@ th:nth-child(5), td:nth-child(5) {
     </form>
 
     @forelse ($pegawai as $namaBidang => $daftarPegawai)
+    @php $nomor = $pegawai->firstItem(); @endphp
         <section class="group-section">
             <div class="group-title">
                 <span>{{ $namaBidang }}</span>
@@ -395,7 +472,7 @@ th:nth-child(5), td:nth-child(5) {
                     <tbody>
                         @foreach ($daftarPegawai as $index => $user)
                             <tr>
-                                <td class="number">{{ $index + 1 }}</td>
+                                <td class="number">{{ $nomor++ }}</td>
                                 <td class="name">{{ $user->name }}</td>
                                 <td>{{ $user->nip ?? '-' }}</td>
                                 <td>{{ $user->nrp ?? '-' }}</td>
@@ -416,6 +493,19 @@ th:nth-child(5), td:nth-child(5) {
             </p>
         </div>
     @endforelse
+
+    @if ($pegawai->hasPages())
+    <div class="pagination-container">
+        <div class="pagination-info">
+            Menampilkan {{ $pegawai->firstItem() }}–{{ $pegawai->lastItem() }}
+            dari {{ $pegawai->total() }} pegawai
+        </div>
+
+        <div class="pagination-links">
+            {{ $pegawai->links() }}
+        </div>
+    </div>
+@endif
 
 </div>
 

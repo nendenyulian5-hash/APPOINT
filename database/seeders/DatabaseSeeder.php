@@ -16,5 +16,11 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('Admin12345'),
             'role' => 'admin',
         ]);
+
+        // Tambahkan seeder pegawai DI SINI
+        $this->call([
+            EmployeeSeeder::class,
+        ]);
     }
 }
+

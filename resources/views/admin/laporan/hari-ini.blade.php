@@ -105,8 +105,8 @@
 
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
             margin-bottom: 28px;
         }
 
@@ -142,6 +142,10 @@
 
         .summary-item.sakit {
             border-left: 4px solid #d97706;
+        }
+
+        .summary-item.dinas-luar {
+            border-left: 4px solid #9333ea;
         }
 
         .summary-item.tanpa {
@@ -227,6 +231,11 @@
             color: #92400e;
         }
 
+        .status.dinas-luar {
+            background: #f3e8ff;
+            color: #7e22ce;
+        }
+
         .status.tanpa-keterangan {
             background: #fee2e2;
             color: #991b1b;
@@ -273,6 +282,54 @@
             color: #111827;
         }
 
+        .kop-surat {
+    display: none;
+}
+
+@media print {
+    .kop-surat {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding-bottom: 12px;
+        margin-bottom: 18px;
+        border-bottom: 3px double #000;
+        color: #000;
+        text-align: center;
+    }
+
+    .kop-surat img {
+        width: 85px;
+        height: 85px;
+        object-fit: contain;
+    }
+
+    .kop-surat .kop-teks {
+        flex: 1;
+        padding-right: 85px;
+    }
+
+    .kop-surat h2,
+    .kop-surat h3,
+    .kop-surat p {
+        margin: 3px 0;
+    }
+
+    .kop-surat h2 {
+        font-size: 15px;
+        font-weight: normal;
+    }
+
+    .kop-surat h3 {
+        font-size: 19px;
+        font-weight: bold;
+    }
+
+    .kop-surat p {
+        font-size: 10px;
+    }
+}
         /* =========================
            MOBILE
         ========================= */
@@ -375,6 +432,38 @@
                 break-inside: avoid;
             }
         }
+        .bidang-page {
+    display: none;
+}
+
+.bidang-page.active {
+    display: block;
+}
+
+.bidang-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin: 15px 0 25px;
+}
+
+#bidangInfo {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+@media print {
+    .bidang-pagination {
+        display: none !important;
+    }
+
+    .bidang-page,
+    .bidang-page.active {
+        display: block !important;
+    }
+}
     </style>
 </head>
 
@@ -401,7 +490,7 @@
             Kembali ke Dashboard
         </a>
 
-        <h1>Laporan Presensi Hari Ini</h1>
+        <!-- <h1>Laporan Presensi Hari Ini</h1>
 
         <p>
             Rekapitulasi kehadiran pegawai pada kegiatan apel.
@@ -412,7 +501,7 @@
             {{ $tanggal->translatedFormat('l, d F Y') }}
         </div>
 
-    </section>
+    </section> -->
 
     <!-- ACTION -->
     <div class="action-bar no-print">
@@ -430,6 +519,22 @@
         </button>
 
     </div>
+
+    <div class="kop-surat">
+    <img
+        src="{{ asset('images/logo-kejati.png') }}"
+        alt="Logo Kejaksaan"
+    >
+
+    <div class="kop-teks">
+        <h2>KEJAKSAAN REPUBLIK INDONESIA</h2>
+        <h3>KEJAKSAAN TINGGI JAWA BARAT</h3>
+        <p>
+            Jl. L. L. R.E. Martadinata No. 54,
+            Bandung, Jawa Barat 40115
+        </p>
+    </div>
+</div>
 
     <!-- SUMMARY -->
     <div class="summary-grid">
@@ -461,6 +566,15 @@
             <strong>{{ $totalSakit }}</strong>
         </div>
 
+        <div class="summary-item dinas-luar">
+            <div class="summary-label">
+                <i class="fa-solid fa-briefcase"></i>
+                Dinas Luar
+            </div>
+
+            <strong>{{ $totalDinasLuar }}</strong>
+        </div>
+
         <div class="summary-item tanpa">
             <div class="summary-label">
                 <i class="fa-solid fa-circle-xmark"></i>
@@ -473,85 +587,137 @@
     </div>
 
     <!-- TABLE -->
+    
+    <!-- TABLE -->
     <h2 class="section-title">
         Daftar Presensi Pegawai
     </h2>
 
-    <div class="table-card">
+    @php
+        $laporanPerBidang = $laporan->groupBy(function ($data) {
+            return $data['pegawai']->bidang ?: 'Belum Ditentukan';
+        })->sortKeys();
+    @endphp
 
-        <div class="table-wrapper">
+    @forelse ($laporanPerBidang as $bidang => $dataBidang)
 
-            <table>
+    <div class="bidang-page">
 
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Nama Pegawai</th>
-                        <th>NIP</th>
-                        <th>Bidang</th>
-                        <th>Status</th>
-                        <th>Jam</th>
-                        <th>Keterangan</th>
-                    </tr>
-                </thead>
+        <h3 class="section-title" style="margin-top: 25px;">
+            {{ $bidang }}
+        </h3>
 
-                <tbody>
+        <div class="table-card" style="margin-bottom: 22px;">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Pegawai</th>
+                            <th>NIP</th>
+                            <th>Bidang</th>
+                            <th>Status</th>
+                            <th>Jam</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
 
-                @forelse ($laporan as $index => $data)
+                    <tbody>
+                        @foreach ($dataBidang as $index => $data)
+                            <tr>
+                                <td class="number">
+                                    {{ $index + 1 }}
+                                </td>
 
-                    <tr>
+                                <td class="name">
+                                    {{ $data['pegawai']->name }}
+                                </td>
 
-                        <td class="number">
-                            {{ $index + 1 }}
-                        </td>
+                                <td>
+                                    {{ $data['pegawai']->nip ?? '-' }}
+                                </td>
 
-                        <td class="name">
-                            {{ $data['pegawai']->name }}
-                        </td>
+                                <td>
+                                    {{ $data['pegawai']->bidang ?? '-' }}
+                                </td>
 
-                        <td>
-                            {{ $data['pegawai']->nip ?? '-' }}
-                        </td>
+                                <td>
+                                    <span class="status {{ str_replace(' ', '-', strtolower($data['status'])) }}">
+                                        {{ ucwords(str_replace('_', ' ', $data['status'])) }}
+                                    </span>
+                                </td>
 
-                        <td>
-                            {{ $data['pegawai']->bidang ?? '-' }}
-                        </td>
+                                <td>{{ $data['jam'] }}</td>
 
-                        <td>
-                            <span class="status {{ str_replace(' ', '-', strtolower($data['status'])) }}">
-                                {{ ucwords($data['status']) }}
-                            </span>
-                        </td>
-
-                        <td>
-                            {{ $data['jam'] }}
-                        </td>
-
-                        <td>
-                            {{ $data['keterangan'] }}
-                        </td>
-
-                    </tr>
-
-                @empty
-
-                    <tr>
-                        <td colspan="7" class="empty">
-                            Belum ada data pegawai.
-                        </td>
-                    </tr>
-
-                @endforelse
-
-                </tbody>
-
-            </table>
-
+                                <td>{{ $data['keterangan'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
-
     </div>
+    @empty
+        <div class="table-card">
+            <div class="empty">
+                Belum ada data pegawai.
+            </div>
+        </div>
+    @endforelse
+
+    <div class="bidang-pagination no-print">
+    <button type="button" id="prevBidang" class="btn btn-secondary">
+        <i class="fa-solid fa-chevron-left"></i>
+    </button>
+
+    <span id="bidangInfo"></span>
+
+    <button type="button" id="nextBidang" class="btn btn-primary">
+         <i class="fa-solid fa-chevron-right"></i>
+    </button>
+</div>
 
 </main>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const pages = document.querySelectorAll('.bidang-page');
+    const prevButton = document.getElementById('prevBidang');
+    const nextButton = document.getElementById('nextBidang');
+    const info = document.getElementById('bidangInfo');
 
+    let currentPage = 0;
+
+    function showPage(index) {
+        pages.forEach((page, i) => {
+            page.classList.toggle('active', i === index);
+        });
+
+        info.textContent = `Bidang ${index + 1} dari ${pages.length}`;
+
+        prevButton.disabled = index === 0;
+        nextButton.disabled = index === pages.length - 1;
+    }
+
+    prevButton.addEventListener('click', function () {
+        if (currentPage > 0) {
+            currentPage--;
+            showPage(currentPage);
+        }
+    });
+
+    nextButton.addEventListener('click', function () {
+        if (currentPage < pages.length - 1) {
+            currentPage++;
+            showPage(currentPage);
+        }
+    });
+
+    if (pages.length > 0) {
+        showPage(currentPage);
+    } else {
+        document.querySelector('.bidang-pagination').style.display = 'none';
+    }
+});
+</script>
 </body>
 </html>

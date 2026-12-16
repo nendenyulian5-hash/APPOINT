@@ -281,6 +281,13 @@
                 Remember Me
             </label>
 
+            <div style="text-align: right; margin: -12px 0 20px;">
+                <a href="{{ route('password.request') }}"
+                style="color: #298c37; font-size: 13px; text-decoration: none;">
+                    Lupa password?
+                </a>
+            </div>
+
             <button type="submit" class="btn-login">
                 Login
             </button>

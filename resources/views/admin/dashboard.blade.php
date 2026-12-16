@@ -589,13 +589,10 @@ body {
 }
 
 .presensi-summary {
-    display: flex;
-    flex-wrap: wrap;
-
-    gap: 6px;
-
-    position: relative;
-    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    align-items: stretch;
 }
 
 .presensi-summary span {
@@ -621,6 +618,10 @@ body {
 
 .presensi-summary .sakit {
     color: #fde68a;
+}
+
+.presensi-summary .dinas-luar {
+    color: #e9d5ff;
 }
 
 .presensi-summary .tanpa-keterangan {
@@ -1154,7 +1155,6 @@ body {
 
     .container {
         max-width: 100%;
-
         padding: 32px 30px 40px;
     }
 
@@ -1162,17 +1162,20 @@ body {
         font-size: 30px;
     }
 
+    /* 3 CARD TETAP SEJAJAR */
     .stats {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: .85fr 1.5fr .85fr;
+        gap: 16px;
     }
 
     .presensi-card {
-        grid-column: span 2;
+        grid-column: auto;
     }
 
     .charts-grid {
-        grid-template-columns: 1fr;
-    }
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+    gap: 16px;
+}
 
     .stat-card {
         min-height: 125px;
@@ -1620,6 +1623,49 @@ body {
     white-space: nowrap;
 }
 
+.aktivitas-list {
+    max-height: 350px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+/* scrollbar */
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 350px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 6px;
+}
+
+/* Scrollbar */
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 350px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 6px;
+}
+
+/* Scrollbar */
+.activity-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.activity-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.activity-list::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 10px;
+}
+
+.activity-list::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+}
 @media (max-width: 700px) {
     .info-grid {
         grid-template-columns: 1fr;
@@ -1798,6 +1844,11 @@ body {
             <span class="sakit">
                 <i class="fa-solid fa-kit-medical"></i>
                 {{ $sakitHariIni }} Sakit
+            </span>
+
+            <span class="dinas-luar">
+                <i class="fa-solid fa-briefcase"></i>
+                {{ $dinasLuarHariIni }} Dinas Luar
             </span>
 
             <span class="tanpa-keterangan">
@@ -2123,18 +2174,20 @@ const ctx = document.getElementById('attendanceChart');
 new Chart(ctx, {
     type: 'bar',
     data: {
-        labels: ['Hadir', 'Izin', 'Sakit'],
+        labels: ['Hadir', 'Izin', 'Sakit','Dinas Luar'],
         datasets: [{
             label: 'Jumlah Presensi',
             data: [
                 {{ $statistikMingguan['hadir'] }},
                 {{ $statistikMingguan['izin'] }},
-                {{ $statistikMingguan['sakit'] }}
+                {{ $statistikMingguan['sakit'] }},
+                {{ $statistikMingguan['dinas_luar'] ?? 0 }}
             ],
             backgroundColor: [
                 '#298c37',
                 '#ff8c00',
-                '#e0db08'
+                '#e0db08',
+                '#8b5cf6'
             ],
             borderRadius: 8,
             maxBarThickness: 65
@@ -2164,17 +2217,19 @@ const donut = document.getElementById('attendanceDonut');
 new Chart(donut, {
     type: 'doughnut',
     data: {
-        labels: ['Hadir', 'Izin', 'Sakit'],
+        labels: ['Hadir', 'Izin', 'Sakit', 'Dinas Luar'],
         datasets: [{
             data: [
                 {{ $statistikMingguan['hadir'] }},
                 {{ $statistikMingguan['izin'] }},
-                {{ $statistikMingguan['sakit'] }}
+                {{ $statistikMingguan['sakit'] }},
+                {{ $statistikMingguan['dinas_luar'] ?? 0 }}
             ],
             backgroundColor: [
                 '#298c37',
                 '#ff8c00',
-                '#e0db08'
+                '#e0db08',
+                '#8b5cf6'
             ],
             borderWidth: 0,
             hoverOffset: 8

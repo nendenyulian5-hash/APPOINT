@@ -265,16 +265,20 @@
                     </div>
                 </div>
 
-                <div class="status {{ strtolower($presensi->status) }}">
+<div class="status {{ str_replace('_', '-', strtolower($presensi->status)) }}">
     @if ($presensi->status === 'hadir')
         <i class="fa-solid fa-circle-check"></i>
     @elseif ($presensi->status === 'sakit')
         <i class="fa-solid fa-notes-medical"></i>
-    @else
+    @elseif ($presensi->status === 'izin')
         <i class="fa-solid fa-envelope"></i>
+    @elseif ($presensi->status === 'dinas_luar')
+        <i class="fa-solid fa-briefcase"></i>
+    @else
+        <i class="fa-solid fa-circle-question"></i>
     @endif
 
-    {{ ucfirst($presensi->status) }}
+    {{ ucwords(str_replace('_', ' ', $presensi->status)) }}
 </div>
 
             </div>
@@ -300,7 +304,7 @@
                     </span>
                 </div>
 
-                @if (in_array($presensi->status, ['sakit', 'izin']))
+                @if (in_array($presensi->status, ['sakit', 'izin', 'dinas_luar']))
     <div class="info-item">
         <i class="fa-solid fa-file-lines"></i>
         <span>

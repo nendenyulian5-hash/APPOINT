@@ -169,23 +169,31 @@ public function process(Request $request, $token)
             'status' => 'hadir',
         ]);
 
-        // Matikan QR yang baru saja digunakan
-        $qr->update([
-            'aktif' => false,
-        ]);
+        // Nonaktifkan QR yang berhasil digunakan
+$qr->update([
+    'aktif' => false,
+]);
 
-        // Buat QR baru untuk pegawai berikutnya
-        QrPresensi::create([
-            'jadwal_apel_id' => $qr->jadwal_apel_id,
-            'token' => Str::random(64),
-            'aktif' => true,
-        ]);
+// Pastikan tidak ada QR aktif lain untuk jadwal ini
+QrPresensi::where('jadwal_apel_id', $qr->jadwal_apel_id)
+    ->where('aktif', true)
+    ->update([
+        'aktif' => false,
+    ]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Presensi Berhasil',
-            'redirect' => route('pegawai.presensi.berhasil')
-        ]);
+// Buat QR baru untuk pegawai berikutnya
+$qrBaru = QrPresensi::create([
+    'jadwal_apel_id' => $qr->jadwal_apel_id,
+    'token' => Str::random(64),
+    'aktif' => true,
+]);
+
+return response()->json([
+    'success' => true,
+    'message' => 'Presensi Anda Berhasil!',
+    'jam' => now()->format('H:i'),
+    'qr_id' => $qrBaru->id,
+]);
     });
 }
 }

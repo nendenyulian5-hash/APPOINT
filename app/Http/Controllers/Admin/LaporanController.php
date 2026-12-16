@@ -41,6 +41,7 @@ class LaporanController extends Controller
                     'hadir' => $data->where('status', 'hadir')->count(),
                     'izin' => $data->where('status', 'izin')->count(),
                     'sakit' => $data->where('status', 'sakit')->count(),
+                    'dinas_luar' => $data->where('status', 'dinas_luar')->count(),
                     'tidak_hadir' => $data->where('status', 'tidak hadir')->count(),
                     'total' => $data->count(),
                 ];
@@ -51,6 +52,7 @@ class LaporanController extends Controller
         $totalHadir = $presensis->where('status', 'hadir')->count();
         $totalIzin = $presensis->where('status', 'izin')->count();
         $totalSakit = $presensis->where('status', 'sakit')->count();
+        $totalDinasLuar = $presensis->where('status', 'dinas_luar')->count();
         $totalTidakHadir = $presensis->where('status', 'tidak hadir')->count();
 
         return view('admin.laporan.index', compact(
@@ -61,6 +63,7 @@ class LaporanController extends Controller
             'totalHadir',
             'totalIzin',
             'totalSakit',
+            'totalDinasLuar',
             'totalTidakHadir'
         ));
     }
@@ -110,6 +113,7 @@ class LaporanController extends Controller
     $totalHadir = $laporan->where('status', 'hadir')->count();
     $totalIzin = $laporan->where('status', 'izin')->count();
     $totalSakit = $laporan->where('status', 'sakit')->count();
+    $totalDinasLuar = $laporan->where('status', 'dinas_luar')->count();
     $totalTanpaKeterangan = $laporan
         ->where('status', 'tanpa keterangan')
         ->count();
@@ -121,6 +125,7 @@ class LaporanController extends Controller
         'totalHadir',
         'totalIzin',
         'totalSakit',
+        'totalDinasLuar',
         'totalTanpaKeterangan'
     ));
 }

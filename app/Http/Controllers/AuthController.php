@@ -65,19 +65,23 @@ class AuthController extends Controller
     // Proses registrasi pegawai
     public function register(Request $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
-            'nip' => ['nullable', 'digits:18', 'unique:users,nip'],
-            'nrp' => [
-                'nullable',
-                'string',
-                'max:50',
-                Rule::unique('users', 'nrp'),
-            ],
-            'bidang' => ['required', 'string', Rule::in(config('bidang'))],
-            'password' => 'required|string|min:8|confirmed',
-        ]);
+$data = $request->validate([
+    'name' => 'required|string|max:255',
+    'email' => 'required|email|max:255|unique:users,email',
+    'nip' => ['nullable', 'digits:18', 'unique:users,nip'],
+    'nrp' => [
+        'nullable',
+        'string',
+        'max:50',
+        Rule::unique('users', 'nrp'),
+    ],
+    'bidang' => ['required', 'string', Rule::in(config('bidang'))],
+    'password' => 'required|string|min:8|confirmed',
+], [
+    'password.min' => 'Password minimal 8 karakter.',
+    'password.confirmed' => 'Konfirmasi password tidak sama.',
+    'nip.digits' => 'NIP harus terdiri dari 18 angka.',
+]);
 
         User::create([
             'name' => $data['name'],

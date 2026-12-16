@@ -151,6 +151,12 @@
     color: #92400e;
 }
 
+.status.dinas_luar,
+.status.dinas-luar {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
 .status.izin {
     background: #dbeafe;
     color: #1e40af;
@@ -272,6 +278,48 @@
     margin: 25px 0 14px;
 }
 
+.kop-surat {
+    display: none;
+}
+
+@media print {
+    .kop-surat {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+        border-bottom: 3px double #000;
+        color: #000;
+    }
+
+    .kop-surat img {
+        width: 75px;
+        height: 85px;
+        object-fit: contain;
+    }
+
+    .kop-teks {
+        flex: 1;
+        text-align: center;
+        padding-right: 75px;
+    }
+
+    .kop-teks h2 {
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .kop-teks h3 {
+        font-size: 18px;
+        margin-bottom: 5px;
+    }
+
+    .kop-teks p {
+        font-size: 10px;
+    }
+}
+
 @media (max-width: 700px) {
     .summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -324,6 +372,106 @@
         white-space: normal;
     }
 }
+
+/* RIWAYAT PRESENSI PER TANGGAL */
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.history-date {
+    position: relative;
+}
+
+/* Pemisah antar tanggal */
+.history-date:not(:last-child)::after {
+    content: "";
+    display: block;
+    height: 1px;
+    background: #e5e7eb;
+    margin: 18px 20px 0;
+}
+
+.date-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #166534;
+    background: #f0fdf4;
+    border: 1px solid #dcfce7;
+    padding: 11px 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.date-header i {
+    font-size: 13px;
+}
+
+.history-date .table-card {
+    border-radius: 14px;
+}
+/* PAGINATION LAPORAN */
+
+.pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 12px 0 20px;
+}
+
+.pagination-bar span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.pagination-bar button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.rekap-bidang-page {
+    display: none;
+}
+
+.rekap-bidang-page.active {
+    display: block;
+}
+
+.history-date {
+    display: none;
+}
+
+.history-date.active {
+    display: block;
+}
+
+.bidang-heading {
+    margin-top: 10px;
+    color: #166534;
+}
+
+@media print {
+    .pagination-bar {
+        display: none !important;
+    }
+
+    .rekap-bidang-page,
+    .history-date {
+        display: block !important;
+    }
+
+    .rekap-bidang-page,
+    .history-date {
+        break-inside: avoid;
+    }
+}
     </style>
 </head>
 
@@ -351,12 +499,21 @@
             Kembali ke Dashboard
         </a>
 
-        <h1>Laporan Presensi</h1>
+        <!-- <h1>Laporan Presensi</h1>
 
-        <p>Rekapitulasi presensi pegawai pada kegiatan apel.</p>
+        <p>Rekapitulasi presensi pegawai pada kegiatan apel.</p> -->
 
     </section>
 
+    <div class="kop-surat">
+    <img src="{{ asset('images/logo-kejati.png') }}" alt="Logo Kejaksaan">
+
+    <div class="kop-teks">
+        <h2>KEJAKSAAN REPUBLIK INDONESIA</h2>
+        <h3>KEJAKSAAN TINGGI JAWA BARAT</h3>
+        <p>Jl. L. L. R.E. Martadinata No. 54, Bandung, Jawa Barat 40115</p>
+    </div>
+</div>
     
 <div class="filter-card">
     <form action="{{ route('admin.laporan.index') }}" method="GET" class="filter-form">
@@ -415,133 +572,267 @@
     </div>
 
     <div class="summary-item">
+        <span>Total Dinas Luar</span>
+        <strong>{{ $totalDinasLuar }}</strong>
+    </div>
+
+    <div class="summary-item">
         <span>Total Tidak Hadir</span>
         <strong>{{ $totalTidakHadir }}</strong>
     </div>
 </div>
 
+
 <h2 class="section-title">Rekap Per Pegawai</h2>
 
-<div class="table-card">
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>No</th>
-                    <th>Nama Pegawai</th>
-                    <th>NIP</th>
-                    <th>Bidang</th>
-                    <th>Hadir</th>
-                    <th>Izin</th>
-                    <th>Sakit</th>
-                    <th>Tidak Hadir</th>
-                    <th>Total</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($rekap as $index => $data)
-                    <tr>
-                        <td>{{ $index + 1 }}</td>
-                        <td class="name">{{ $data['nama'] }}</td>
-                        <td>{{ $data['nip'] }}</td>
-                        <td>{{ $data['bidang'] }}</td>
-                        <td>{{ $data['hadir'] }}</td>
-                        <td>{{ $data['izin'] }}</td>
-                        <td>{{ $data['sakit'] }}</td>
-                        <td>{{ $data['tidak_hadir'] }}</td>
-                        <td><strong>{{ $data['total'] }}</strong></td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="9" class="empty">
-                            Belum ada data pada bulan ini.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+@php
+    $rekapPerBidang = $rekap->groupBy('bidang')->sortKeys();
+@endphp
+
+<div class="pagination-bar no-print" id="rekapPagination">
+    <button type="button" id="rekapPrev" class="btn btn-print">
+        <i class="fa-solid fa-chevron-left"></i> 
+    </button>
+
+    <span id="rekapInfo"></span>
+
+    <button type="button" id="rekapNext" class="btn btn-primary">
+         <i class="fa-solid fa-chevron-right"></i>
+    </button>
 </div>
 
-<h2 class="section-title">Riwayat Presensi</h2>
+@forelse ($rekapPerBidang as $bidang => $dataBidang)
 
-    <div class="table-card">
+    <div class="rekap-bidang-page">
 
-        <div class="table-wrapper">
+        <h3 class="section-title bidang-heading">
+            {{ $bidang ?: 'Belum Ditentukan' }}
+        </h3>
 
-            <table>
+        <div class="table-card">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Pegawai</th>
+                            <th>NIP</th>
+                            <th>Bidang</th>
+                            <th>Hadir</th>
+                            <th>Izin</th>
+                            <th>Sakit</th>
+                            <th>Dinas Luar</th>
+                            <th>Tidak Hadir</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
 
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Nama Pegawai</th>
-                        <th>NIP</th>
-                        <th>Bidang</th>
-                        <th>Kegiatan</th>
-                        <th>Tanggal</th>
-                        <th>Jam</th>
-                        <th>Status</th>
-                        <th>Keterangan</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-@forelse ($presensis as $index => $presensi)
-    <tr>
-        <td class="number">{{ $index + 1 }}</td>
-
-        <td class="name">
-            {{ $presensi->user->name ?? '-' }}
-        </td>
-
-        <td>
-            {{ $presensi->user->nip ?? '-' }}
-        </td>
-
-        <td>
-            {{ $presensi->user->bidang ?? '-' }}
-        </td>
-
-        <td>
-            {{ $presensi->jadwalApel->nama_kegiatan ?? '-' }}
-        </td>
-
-        <td>
-            {{ $presensi->tanggal_presensi->format('d/m/Y') }}
-        </td>
-
-        <td>
-            {{ $presensi->jam_presensi }}
-        </td>
-
-        <td>
-            <span class="status {{ strtolower($presensi->status) }}">
-                {{ ucfirst($presensi->status) }}
-            </span>
-        </td>
-
-        <td class="keterangan">
-            {{ $presensi->keterangan ?? '-' }}
-        </td>
-    </tr>
-@empty
-    <tr>
-        <td colspan="9" class="empty">
-            Belum ada data presensi.
-        </td>
-    </tr>
-@endforelse
-
-                </tbody>
-
-            </table>
-
+                    <tbody>
+                        @foreach ($dataBidang as $index => $data)
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td class="name">{{ $data['nama'] }}</td>
+                                <td>{{ $data['nip'] }}</td>
+                                <td>{{ $data['bidang'] }}</td>
+                                <td>{{ $data['hadir'] }}</td>
+                                <td>{{ $data['izin'] }}</td>
+                                <td>{{ $data['sakit'] }}</td>
+                                <td>{{ $data['dinas_luar'] }}</td>
+                                <td>{{ $data['tidak_hadir'] }}</td>
+                                <td><strong>{{ $data['total'] }}</strong></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
 
     </div>
 
-</main>
+@empty
+    <div class="table-card">
+        <div class="empty">
+            Belum ada data pada bulan ini.
+        </div>
+    </div>
+@endforelse
 
+
+<h2 class="section-title">Riwayat Presensi</h2>
+
+<div class="history-list">
+    <div class="pagination-bar no-print" id="historyPagination">
+    <button type="button" id="historyPrev" class="btn btn-print">
+        <i class="fa-solid fa-chevron-left"></i>
+    </button>
+
+    <span id="historyInfo"></span>
+
+    <button type="button" id="historyNext" class="btn btn-primary">
+         <i class="fa-solid fa-chevron-right"></i>
+    </button>
+</div>
+
+    @forelse ($presensis->groupBy(function ($presensi) {
+        return $presensi->tanggal_presensi->format('Y-m-d');
+    }) as $tanggal => $dataTanggal)
+
+        <div class="history-date">
+
+            <div class="date-header">
+                <i class="fa-regular fa-calendar"></i>
+                {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y') }}
+            </div>
+
+            <div class="table-card">
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Pegawai</th>
+                                <th>NIP</th>
+                                <th>Bidang</th>
+                                <th>Kegiatan</th>
+                                <th>Jam</th>
+                                <th>Status</th>
+                                <th>Keterangan</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach ($dataTanggal as $index => $presensi)
+
+                                <tr>
+                                    <td class="number">
+                                        {{ $index + 1 }}
+                                    </td>
+
+                                    <td class="name">
+                                        {{ $presensi->user->name ?? '-' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $presensi->user->nip ?? '-' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $presensi->user->bidang ?? '-' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $presensi->jadwalApel->nama_kegiatan ?? '-' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $presensi->jam_presensi }}
+                                    </td>
+
+                                    <td>
+                                        <span class="status {{ strtolower($presensi->status) }}">
+                                            {{ ucwords(str_replace('_', ' ', $presensi->status)) }}
+                                        </span>
+                                    </td>
+
+                                    <td class="keterangan">
+                                        {{ $presensi->keterangan ?? '-' }}
+                                    </td>
+                                </tr>
+
+                            @endforeach
+
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+        </div>
+
+    @empty
+
+        <div class="table-card">
+            <div class="empty">
+                Belum ada data presensi.
+            </div>
+        </div>
+
+    @endforelse
+
+</div>
+
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    function setupPagination(config) {
+        const items = document.querySelectorAll(config.item);
+        const container = document.getElementById(config.container);
+        const prev = document.getElementById(config.prev);
+        const next = document.getElementById(config.next);
+        const info = document.getElementById(config.info);
+
+        if (!container || !prev || !next || !info) return;
+
+        if (items.length <= 1) {
+            container.style.display = 'none';
+
+            if (items.length === 1) {
+                items[0].classList.add('active');
+            }
+
+            return;
+        }
+
+        let current = 0;
+
+        function showPage(index) {
+            items.forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+
+            current = index;
+
+            info.textContent = `Halaman ${current + 1} dari ${items.length}`;
+
+            prev.disabled = current === 0;
+            next.disabled = current === items.length - 1;
+        }
+
+        prev.addEventListener('click', function () {
+            if (current > 0) {
+                showPage(current - 1);
+            }
+        });
+
+        next.addEventListener('click', function () {
+            if (current < items.length - 1) {
+                showPage(current + 1);
+            }
+        });
+
+        showPage(0);
+    }
+
+    setupPagination({
+        item: '.rekap-bidang-page',
+        container: 'rekapPagination',
+        prev: 'rekapPrev',
+        next: 'rekapNext',
+        info: 'rekapInfo'
+    });
+
+    setupPagination({
+        item: '.history-date',
+        container: 'historyPagination',
+        prev: 'historyPrev',
+        next: 'historyNext',
+        info: 'historyInfo'
+    });
+
+});
+</script>
 </body>
 </html>

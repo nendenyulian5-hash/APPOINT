@@ -40,6 +40,10 @@ class DashboardController extends Controller
             ->where('status', 'sakit')
             ->count();
 
+        $dinasLuarHariIni = $presensiHariIniData
+            ->where('status', 'dinas_luar')
+            ->count();
+
         $pegawaiSudahPresensi = $presensiHariIniData
             ->pluck('user_id')
             ->unique()
@@ -66,9 +70,10 @@ class DashboardController extends Controller
         ->map(fn ($items) => $items->count());
 
         $statistikMingguan = [
-            'hadir' => $dataMingguan->get('hadir', 0),
-            'izin' => $dataMingguan->get('izin', 0),
-            'sakit' => $dataMingguan->get('sakit', 0),
+        'hadir' => $dataMingguan->get('hadir', 0),
+        'izin' => $dataMingguan->get('izin', 0),
+        'sakit' => $dataMingguan->get('sakit', 0),
+        'dinas_luar' => $dataMingguan->get('dinas_luar', 0),
         ];
 
         // =========================
@@ -93,23 +98,23 @@ class DashboardController extends Controller
         // =========================
 
         $aktivitasTerbaru = Presensi::with('user')
-            ->latest('tanggal_presensi')
-            ->latest('jam_presensi')
-            ->take(5)
-            ->get();
+        ->whereDate('tanggal_presensi', today())
+        ->latest('jam_presensi')
+        ->get();
 
-        return view('admin.dashboard', compact(
-            'totalJadwal',
-            'presensiHariIni',
-            'totalPegawai',
-            'hadirHariIni',
-            'izinHariIni',
-            'sakitHariIni',
-            'tanpaKeteranganHariIni',
-            'pegawaiSudahPresensi',
-            'statistikMingguan',
-            'apelBerikutnya',
-            'aktivitasTerbaru'
-        ));
+      return view('admin.dashboard', compact(
+        'totalJadwal',
+        'presensiHariIni',
+        'totalPegawai',
+        'hadirHariIni',
+        'izinHariIni',
+        'sakitHariIni',
+        'dinasLuarHariIni',
+        'tanpaKeteranganHariIni',
+        'pegawaiSudahPresensi',
+        'statistikMingguan',
+        'apelBerikutnya',
+        'aktivitasTerbaru'
+    ));
     }
 }

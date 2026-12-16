@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\PegawaiController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\AdminManagementController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\NewPasswordController;
 
 Route::prefix('admin')
     ->middleware(['auth', 'admin'])
@@ -40,17 +42,17 @@ Route::prefix('admin')
             ->name('admin.laporan.index');
 
         Route::get('/laporan/hari-ini', [LaporanController::class, 'hariIni'])
-    ->name('admin.laporan.hari-ini');
+            ->name('admin.laporan.hari-ini');
 
-Route::get('/admins', [AdminManagementController::class, 'index'])
-    ->name('admin.admins.index');
+        Route::get('/admins', [AdminManagementController::class, 'index'])
+            ->name('admin.admins.index');
 
-Route::get('/admins/create', [AdminManagementController::class, 'create'])
-    ->name('admin.admins.create');
+        Route::get('/admins/create', [AdminManagementController::class, 'create'])
+            ->name('admin.admins.create');
 
-Route::post('/admins', [AdminManagementController::class, 'store'])
-    ->name('admin.admins.store');
-    });
+        Route::post('/admins', [AdminManagementController::class, 'store'])
+            ->name('admin.admins.store');
+            });
 
 Route::get('/', function () {
     return view('welcome');
@@ -61,6 +63,30 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
+
+Route::post('/register', [AuthController::class, 'register']);
+// Reset password
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [
+        PasswordResetLinkController::class,
+        'create'
+    ])->name('password.request');
+
+    Route::post('/forgot-password', [
+        PasswordResetLinkController::class,
+        'store'
+    ])->name('password.email');
+
+    Route::get('/reset-password/{token}', [
+        NewPasswordController::class,
+        'create'
+    ])->name('password.reset');
+
+    Route::post('/reset-password', [
+        NewPasswordController::class,
+        'store'
+    ])->name('password.update');
+});
 
 Route::get('/admin/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'admin'])
@@ -124,6 +150,11 @@ Route::get('/pegawai/presensi', [PresensiController::class, 'index'])
     ->middleware('auth')
     ->name('pegawai.presensi');
 
+Route::get('/pegawai/presensi/berhasil', function () {
+    return view('pegawai.presensi-berhasil');})
+    ->middleware('auth')             
+    ->name('pegawai.presensi.berhasil');
+
 
 Route::post(
     '/pegawai/konfirmasi-kehadiran',
@@ -137,10 +168,6 @@ Route::get('/scan/{token}', [QrPresensiController::class, 'scan'])
 Route::post('/scan/{token}/process', [QrPresensiController::class, 'process'])
     ->middleware('auth')
     ->name('qr.process');
-
-Route::get('/pegawai/presensi/berhasil', function () {
-    return view('pegawai.presensi-berhasil');
-})->middleware('auth')->name('pegawai.presensi.berhasil');
 
 Route::get('/admin/jadwal/{jadwal}/qr', [QrPresensiController::class, 'generate'])
     ->middleware(['auth', 'admin'])
